@@ -53,6 +53,8 @@ logs/
 backend/devlab_data/
 devlab_data/
 datasets/
+# independent test data (scripts/build_eval_kit.py): evaluation only, never committed
+eval_kit/
 
 # IP reputation lists: downloaded by `python scripts/update_ip_lists.py` (each source has its own licence)
 backend/data/ip/*
@@ -69,6 +71,8 @@ backend/models/*
 backend/models/audio/*
 !backend/models/audio/config.json
 !backend/models/audio/preprocessor_config.json
+# Our own trained face classifier (a few kB, scripts/train_face_probe.py): part of the code, committed
+!backend/models/face_probe.json
 *.safetensors
 *.pt
 *.pth

@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.biometrics",      # 7/8. identity: reference photo, face match, iris scan, face on documents
     # --- developer tooling (isolated from customer sessions) ---
     "apps.devlab",          # developer model test lab: offline evaluation of the real detectors
+    "apps.spotcheck",       # spot check: any file through every applicable detector, fused verdict, officer decision
 ]
 
 MIDDLEWARE = [

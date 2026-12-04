@@ -29,6 +29,17 @@ INFO = {
 }
 
 
+PROBE_INFO = {"label": "Face deepfake classifier (our CLIP-feature probe)", "media": [IMAGE, VIDEO], "local_dir": "clip",
+              "score_meaning": "Probability of 'fake' from our logistic-regression probe (models/face_probe.json) on CLIP ViT-B/16 features of the "
+                               "square face crop; frames without a usable face are not scored. Uncalibrated; not a probability of fraud.",
+              "video": INFO["vit"]["video"]}
+
+
+def info(cfg, name: str) -> dict:
+    """The description of what actually fills a slot: the 'vit' slot holds our probe when FACE_DEEPFAKE_MODEL=probe."""
+    return PROBE_INFO if name == "vit" and getattr(cfg, "face_deepfake_model", "vit") == "probe" else INFO.get(name, {})
+
+
 def _has(mod: str) -> bool:
     try:
         return importlib.util.find_spec(mod) is not None
@@ -51,18 +62,18 @@ def _model_dir(cfg) -> Path:
 
 def weights(cfg, name: str) -> dict:
     """Where the weights would be loaded from, and whether they are there. Same search order as apps/signals/hf.py."""
-    info = INFO.get(name, {})
-    if not info.get("local_dir"):
+    info_ = info(cfg, name)
+    if not info_.get("local_dir"):
         return {"location": None, "present": False, "file": None}
-    local = _model_dir(cfg) / info["local_dir"]
+    local = _model_dir(cfg) / info_["local_dir"]
     if local.is_dir():
         for fn in WEIGHT_FILES:
             f = local / fn
             if f.is_file():
                 st = f.stat()
-                return {"location": f"MODEL_DIR/{info['local_dir']}", "present": True, "file": fn, "size_bytes": st.st_size, "config_present": (local / "config.json").is_file()}
-        return {"location": f"MODEL_DIR/{info['local_dir']}", "present": False, "file": None, "config_present": (local / "config.json").is_file(),
-                "hint": f"Copy model.safetensors into MODEL_DIR/{info['local_dir']}/ (a config file alone is not a model)."}
+                return {"location": f"MODEL_DIR/{info_['local_dir']}", "present": True, "file": fn, "size_bytes": st.st_size, "config_present": (local / "config.json").is_file()}
+        return {"location": f"MODEL_DIR/{info_['local_dir']}", "present": False, "file": None, "config_present": (local / "config.json").is_file(),
+                "hint": f"Copy model.safetensors into MODEL_DIR/{info_['local_dir']}/ (a config file alone is not a model)."}
     if name == "vit":  # no local folder: the Hugging Face cache (downloaded by scripts/download_models.py --video)
         repo = cfg.video_model_repo
         hub = Path(cfg.hf_home) / "hub" / ("models--" + repo.replace("/", "--")) / "snapshots"
@@ -74,7 +85,7 @@ def weights(cfg, name: str) -> dict:
                 if (snap / fn).is_file():
                     return {"location": "HF_HOME cache", "present": True, "file": fn, "size_bytes": (snap / fn).stat().st_size}
         return {"location": "HF_HOME cache", "present": False, "file": None, "hint": "Run: python scripts/download_models.py --video"}
-    return {"location": f"MODEL_DIR/{info['local_dir']}", "present": False, "file": None, "hint": f"Copy the model into MODEL_DIR/{info['local_dir']}/."}
+    return {"location": f"MODEL_DIR/{info_['local_dir']}", "present": False, "file": None, "hint": f"Copy the model into MODEL_DIR/{info_['local_dir']}/."}
 
 
 @lru_cache(maxsize=16)
@@ -89,9 +100,12 @@ def model_version(cfg, name: str) -> str:
     w = weights(cfg, name)
     if not w.get("present"):
         return ""
-    local = _model_dir(cfg) / INFO[name]["local_dir"] / (w.get("file") or "")
+    local = _model_dir(cfg) / info(cfg, name)["local_dir"] / (w.get("file") or "")
     mtime = local.stat().st_mtime if local.is_file() else 0
     repo = cfg.video_model_repo if name == "vit" else ""
+    if info(cfg, name) is PROBE_INFO:  # the probe's own trained weights change the model too
+        probe = _model_dir(cfg) / "face_probe.json"
+        repo = f"probe:{probe.stat().st_mtime if probe.is_file() else 0}"
     key = "|".join(str(x) for x in (name, w.get("size_bytes"), mtime, repo))
     return f"{w['file']}:{_fingerprint(key)}"
 
@@ -101,7 +115,7 @@ def status(rt) -> dict:
     out = []
     for name in LISTED:
         det = rt.registry.get(name)
-        info = INFO[name]
+        info_ = info(cfg, name)
         h = det.health() if det is not None else {"name": name, "state": "disabled", "error_code": None, "model_id": None}
         w = weights(cfg, name)
         state = h["state"]
@@ -113,12 +127,12 @@ def status(rt) -> dict:
             inference = "unavailable"
         else:
             inference = "not_loaded"  # PRELOAD_MODELS=false and nothing used it yet: it loads on first use (or fails then)
-        row = {"name": name, "label": info["label"], "media_types": info["media"], "enabled": det is not None, "state": state, "inference": inference,
+        row = {"name": name, "label": info_["label"], "media_types": info_["media"], "enabled": det is not None, "state": state, "inference": inference,
                "error_code": h.get("error_code"), "load_problem": h.get("load_problem"), "model_id": h.get("model_id"), "model_version": model_version(cfg, name),
                "weights": w, "threshold": getattr(det, "threshold", None) if det is not None else None,
-               "score_kind": getattr(det, "score_kind", None) if det is not None else None, "score_meaning": info["score_meaning"]}
-        if "video" in info:
-            row["video_method"] = info["video"]
+               "score_kind": getattr(det, "score_kind", None) if det is not None else None, "score_meaning": info_["score_meaning"]}
+        if "video" in info_:
+            row["video_method"] = info_["video"]
         out.append(row)
     return {"detectors": out, "dependencies": dependencies(), "detector_for_media": DETECTOR_FOR,
             "limits": {"max_upload_mb": cfg.max_upload_mb, "max_items_per_job": cfg.devlab_max_items_per_job, "max_job_mb": cfg.devlab_max_job_mb,

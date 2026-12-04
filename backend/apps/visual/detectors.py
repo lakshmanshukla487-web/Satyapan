@@ -69,6 +69,46 @@ class ViTDetector(HFClassifier):
         return self.result("ok", score, label=str(label), details=info)
 
 
+class FaceProbeDetector(BaseDetector):
+    """Our own face deepfake classifier (apps/visual/faceprobe.py): CLIP ViT-B/16 features of the square face crop + a logistic-regression
+    probe trained by scripts/train_face_probe.py. It fills the same 'vit' slot as ViTDetector (FACE_DEEPFAKE_MODEL=probe), so the
+    decision engine, the live frames, the spot check and the test lab use whichever is configured; model_id records which one ran.
+    Loaded ONCE at server start (CLIP, probe weights, face detector, one warm-up pass); afterwards only inference."""
+    name, signal_type, score_kind = "vit", "visual_deepfake", "probability_fake_uncalibrated"
+
+    @property
+    def model_id(self):  # type: ignore[override]
+        return f"satyapan face probe on {self._clip_id}" if getattr(self, "_clip_id", None) else "satyapan face probe (CLIP ViT-B/16)"
+
+    @property
+    def threshold(self):
+        t = self.settings.face_probe_threshold
+        return t if t >= 0 else float((getattr(self, "_probe", None) and self._probe.meta.get("threshold")) or 0.5)
+
+    def load(self) -> None:
+        from apps.biometrics.faces import get_engine
+        from apps.visual.faceprobe import PROBE_FILE, ClipFeatures, Probe
+        path = Path(self.settings.model_dir) / PROBE_FILE
+        if not path.is_file():
+            raise DetectorError("PROBE_NOT_TRAINED")
+        self._probe = Probe.load(path)
+        self._clip = ClipFeatures(self.settings.model_dir)  # raises MODEL_NOT_DOWNLOADED without MODEL_DIR/clip
+        self._clip_id = self._probe.meta.get("clip_model")
+        get_engine(self.settings.model_dir)
+        self._infer_lock = threading.Lock()
+        self._clip.embed([np.zeros((224, 224, 3), np.uint8)])  # warm-up: the first customer frame does not pay the setup cost
+
+    def _infer(self, media, metadata):
+        from apps.biometrics.faces import square_face_crop
+        cfg = self.settings
+        crop, info = square_face_crop(np.asarray(media), cfg.model_dir, cfg.video_crop_margin, cfg.video_min_face_px)
+        if crop is None:
+            return self.result("low_quality", error_code=info["reason"], details=info)
+        emb = self._clip.embed([crop], flip=cfg.video_tta_flip)
+        p = float(self._probe.predict(emb)[0])
+        return self.result("ok", round(p, 4), label="fake" if p >= self.threshold else "real", details={**info, "tta_flip": cfg.video_tta_flip})
+
+
 class XceptionDetector(StubDetector):
     """Not integrated (weight format and preprocessing were never inspected), so it never produces a score."""
     name, signal_type, model_id, reason = "xception", "visual_deepfake", "Arman176/Xception5o", "NOT_INTEGRATED"

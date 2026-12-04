@@ -131,8 +131,8 @@ export function NewTestPanel({ models, onStarted }: { models: DevModelsStatus; o
     <Card className="space-y-4">
       <SectionTitle hint="Runs offline: no customer session, no camera, no officer. Results stay in this lab and are never shown to officers or customers.">New test</SectionTitle>
       <div role="tablist" className="flex gap-2">
-        <button role="tab" aria-selected={tab === 'upload'} onClick={() => setTab('upload')} className={`rounded-full border px-3 py-1 text-sm ${tab === 'upload' ? 'border-brand-400/60 bg-brand-400/15 text-brand-300' : 'border-white/10 text-slate-400 hover:text-white'}`}><UploadCloud className="mr-1 inline h-4 w-4" />Upload files</button>
-        <button role="tab" aria-selected={tab === 'dataset'} onClick={() => setTab('dataset')} className={`rounded-full border px-3 py-1 text-sm ${tab === 'dataset' ? 'border-brand-400/60 bg-brand-400/15 text-brand-300' : 'border-white/10 text-slate-400 hover:text-white'}`}><Database className="mr-1 inline h-4 w-4" />Local dataset</button>
+        <button role="tab" aria-selected={tab === 'upload'} onClick={() => setTab('upload')} className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${tab === 'upload' ? 'border-brand-400/60 bg-brand-400/15 text-brand-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]' : 'glass-chip text-slate-300 hover:text-white'}`}><UploadCloud className="mr-1 inline h-4 w-4" />Upload files</button>
+        <button role="tab" aria-selected={tab === 'dataset'} onClick={() => setTab('dataset')} className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${tab === 'dataset' ? 'border-brand-400/60 bg-brand-400/15 text-brand-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]' : 'glass-chip text-slate-300 hover:text-white'}`}><Database className="mr-1 inline h-4 w-4" />Local dataset</button>
       </div>
       <label className="block text-sm text-slate-300">Name (optional)<input className={inputCls} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: FaceForensics sample, Oct build" /></label>
       <Options opts={opts} setOpts={setOpts} max={models.limits.max_video_frames} />

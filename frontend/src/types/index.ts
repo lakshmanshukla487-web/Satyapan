@@ -43,7 +43,7 @@ export interface SessionReport {
   evidence_integrity: { events_checked: number; chain_valid: boolean; note: string }
   limitations: string[]
   families?: Family[]
-  session_analysis?: { duration_seconds: number | null; median_response_ms: number | null; challenges_over_time: { seq: number; type: string; at_s: number; status: string; result: string | null; verification: string | null; response_ms: number | null }[] }
+  session_analysis?: { duration_seconds: number | null; median_response_ms: number | null; challenges_over_time: { seq: number; type: string; at_s: number; status: string; result: string | null; verification: string | null; response_ms: number | null }[]; face_similarity_over_time?: { t: number; similarity: number }[] }
   identity?: { reference_photo: { uploaded: boolean; iris_usable: boolean; issues: string[] }; face_match: { samples: number; median_similarity: number | null; min_similarity: number | null; threshold: number | null }; iris_scans: { verdict: string; hamming_distance: number | null }[] }
   network?: { ips_seen: string[]; ip_check: Record<string, unknown> | null; camera_check: Record<string, unknown> | null; notes: string[] }
   plain_language?: PlainLanguage

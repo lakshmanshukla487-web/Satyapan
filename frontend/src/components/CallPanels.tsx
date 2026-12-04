@@ -113,7 +113,7 @@ export function OfficerCallPanel({ call, running, sessionId }: { call: Call; run
         <h2 className="font-medium text-white"><Video className="mr-2 inline h-4 w-4 text-brand-300" />Customer live</h2>
         <Pill tone={STATE_TONE[call.state]}>{busy && <Spinner className="h-3 w-3" />}{STATE_TEXT[call.state]}</Pill>
       </div>
-      <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-black" data-session-id={sessionId}>
+      <div className="relative aspect-video overflow-hidden rounded-[18px] border border-white/10 bg-black shadow-lift ring-1 ring-black/40" data-session-id={sessionId}>
         <video ref={v} playsInline autoPlay muted className="h-full w-full object-cover" aria-label="Customer live video" data-testid="officer-remote-video" />
         {(!live || !hasVideo) && (
           <div className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-slate-400">

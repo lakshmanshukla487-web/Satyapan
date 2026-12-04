@@ -1,18 +1,119 @@
 @tailwind base;@tailwind components;@tailwind utilities;
-body{
-  @apply bg-ink-950 text-slate-200 font-sans antialiased;
-  background-image:
-    radial-gradient(900px 500px at 12% -10%, rgba(34,211,238,.10), transparent 60%),
-    radial-gradient(800px 500px at 100% 0%, rgba(99,102,241,.10), transparent 55%);
-  background-attachment: fixed;
+
+/* ------------------------------------------------------------------ canvas
+   Warm sand page; the app itself sits on a large charcoal "shell" (see Layout). */
+@layer base {
+  html{background:#C7A48C}
+  body{
+    @apply text-slate-200 font-sans antialiased; /* sand comes from html, so body::before can sit above it */
+    text-rendering: optimizeLegibility;
+  }
+  /* Warm light on the sand canvas. A fixed, composited layer (not background-attachment: fixed, which repaints
+     the whole page on every scroll frame). */
+  body::before{
+    content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
+    background:
+      radial-gradient(1200px 700px at 50% -20%, rgba(255,240,228,.35), transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, rgba(120,72,44,.25), transparent 60%);
+  }
+  h1,h2,h3{@apply font-display tracking-tight}
+  table thead th{@apply font-medium text-[11px] uppercase tracking-[0.12em] text-slate-500}
+  table tbody tr{@apply transition-colors}
+  details>summary{@apply cursor-pointer select-none transition-colors hover:text-white}
+  details[open]>summary~*{@apply animate-fadeIn}
+  select{@apply cursor-pointer}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.18);background-clip:padding-box;border:2px solid transparent}
 }
-:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
-::selection{background:rgba(34,211,238,.3)}
+
+@layer components {
+  /* Charcoal surface. Plain gradients only: no texture filters, so large areas paint once and scroll cheaply. */
+  .shell-surface{
+    background-color:#111617;
+    background-image:
+      radial-gradient(1100px 700px at 85% -10%, rgba(255,255,255,.045), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(240,120,85,.06), transparent 60%);
+  }
+  .ambient-blob{position:absolute;border-radius:9999px}
+
+  /* ---------------------------------------------------------------- liquid glass
+     .glass        real frosted glass (backdrop blur). Used sparingly: header, drawer, dialogs, floating hero chips.
+     .glass-card   the same look without backdrop-filter, for the many cards on a page (keeps scrolling smooth).
+     .glass-rim    a specular edge: bright top-left, warm bottom-right, drawn only on the 1px border.
+     .glass-chip   small glass buttons and avatars. */
+  .glass{
+    position:relative;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 42%),
+      linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.02) 50%, rgba(255,255,255,.05)),
+      rgba(22,28,29,.55);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    backdrop-filter: blur(16px) saturate(165%);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255,255,255,.22),
+      inset 0 -1px 0 0 rgba(255,255,255,.04),
+      0 18px 40px -18px rgba(0,0,0,.65);
+  }
+  .glass-card{
+    position:relative;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,0) 38%),
+      linear-gradient(150deg, rgba(255,255,255,.05), rgba(255,255,255,.012) 55%, rgba(240,120,85,.025)),
+      rgba(27,34,35,.72);
+    border:1px solid rgba(255,255,255,.085);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255,255,255,.10),
+      0 18px 40px -24px rgba(0,0,0,.75);
+  }
+  .glass-rim::after{
+    content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+    background:linear-gradient(135deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 28%, rgba(255,255,255,0) 55%, rgba(240,120,85,.38));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+  }
+  .glass-chip{
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.13);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 12px -6px rgba(0,0,0,.6);
+    transition: background-color .2s, border-color .2s, box-shadow .2s;
+  }
+  .glass-chip:hover{border-color:rgba(240,120,85,.55);box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 18px -8px rgba(240,120,85,.45)}
+
+  .nav-pill{@apply relative rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-400 transition-colors duration-200 hover:text-white}
+  .nav-pill.active{
+    @apply text-white;
+    background:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(255,255,255,.08), 0 6px 16px -8px rgba(240,120,85,.55);
+  }
+  .nav-pill.active::after{content:'';@apply absolute bottom-1 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-brand-400}
+  .eyebrow{@apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-300}
+  .eyebrow::before{content:'';@apply h-px w-6 bg-brand-400}
+  .page-title{@apply font-display text-3xl font-semibold leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-[2.75rem]}
+  .page-lead{@apply mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-400}
+  .nav-link{@apply relative py-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-slate-400 transition-colors hover:text-white}
+  .nav-link::after{content:'';@apply absolute inset-x-0 -bottom-0.5 h-[2px] origin-left scale-x-0 rounded-full bg-brand-400 transition-transform duration-300}
+  .nav-link:hover::after{@apply scale-x-50}
+  .nav-link.active{@apply text-white}
+  .nav-link.active::after{@apply scale-x-100}
+  .outline-word{color:transparent;-webkit-text-stroke:1.5px rgba(244,241,235,.09)}
+}
+
+:focus-visible{outline:2px solid #F07855;outline-offset:2px}
+::selection{background:rgba(240,120,85,.35);color:#fff}
 input,select,textarea{color-scheme:dark}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+/* Browsers without backdrop-filter get a solid glass tint instead. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){.glass{background:rgba(27,34,35,.94)}}
 @media print{
+  html,body{background:#fff!important;background-image:none!important}
+  body::before{display:none}
   header,footer,.no-print{display:none!important}
-  body{background:#fff!important;color:#111!important}
+  body{color:#111!important}
+  .shell-surface,.glass-card{background:#fff!important;box-shadow:none!important;border-radius:0!important}
   main{max-width:none!important;padding:0!important}
   section{background:#fff!important;border-color:#ccc!important;break-inside:avoid;box-shadow:none!important}
   *{color:#111!important}

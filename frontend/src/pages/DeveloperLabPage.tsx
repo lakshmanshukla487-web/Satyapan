@@ -5,7 +5,7 @@ import { useAsync } from '../hooks/useAsync'
 import { ModelHealth } from '../components/devlab/ModelHealth'
 import { NewTestPanel } from '../components/devlab/NewTestPanel'
 import { JobView } from '../components/devlab/JobView'
-import { Card, Empty, ErrorBox, Loading, Pill, SectionTitle, Spinner, btnGhost } from '../components/ui'
+import { Card, Empty, ErrorBox, Loading, Pill, SectionTitle, Spinner, btnGhost, PageHeader } from '../components/ui'
 import { fmtTime } from '../utils/format'
 import type { DevModelsStatus } from '../types/devlab'
 
@@ -28,11 +28,9 @@ export default function DeveloperLabPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="flex items-center gap-2 text-2xl font-semibold text-white"><FlaskConical className="h-6 w-6 text-brand-300" />AI model test lab</h1>
-          <p className="text-sm text-slate-400">Test the deepfake detectors on offline images, videos and audio. Nothing here touches customer sessions or officer reviews.</p></div>
-        <Pill tone="cyan"><ShieldCheck className="h-3 w-3" />Developer only</Pill>
-      </div>
+      <PageHeader eyebrow={<><FlaskConical className="h-3.5 w-3.5" />Developer</>} title={<><span className="font-light">AI model </span><span className="font-extrabold">test lab</span></>}
+        lead="Test the deepfake detectors on offline images, videos and audio. Nothing here touches customer sessions or officer reviews."
+        actions={<Pill tone="cyan"><ShieldCheck className="h-3 w-3" />Developer only</Pill>} />
       {models.error && !status ? <ErrorBox message={models.error} onRetry={models.reload} /> : !status ? <Loading /> : (<>
         <ModelHealth status={status} onChange={setStatus} />
         <NewTestPanel models={status} onStarted={onStarted} />
@@ -43,7 +41,7 @@ export default function DeveloperLabPage() {
           {jobs.error && !jobs.data && <ErrorBox message={jobs.error} onRetry={reloadJobs} />}
           {jobs.data && jobs.data.items.length === 0 && <Empty title="No tests yet" hint="Upload a file or pick a dataset above." />}
           <ul className="space-y-1">{jobs.data?.items.map((j) => (
-            <li key={j.id}><button onClick={() => setSelected(j.id)} aria-current={selected === j.id} className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors ${selected === j.id ? 'border-brand-400/50 bg-brand-400/10' : 'border-transparent hover:bg-white/5'}`}>
+            <li key={j.id}><button onClick={() => setSelected(j.id)} aria-current={selected === j.id} className={`relative w-full rounded-xl border px-3 py-2.5 text-left text-sm transition-all duration-200 ${selected === j.id ? 'border-brand-400/50 bg-brand-400/10 before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-brand-400' : 'border-transparent hover:border-white/10 hover:bg-white/[0.04]'}`}>
               <span className="flex items-center justify-between gap-2"><span className="truncate text-slate-200">{j.name}</span><Pill tone={JOB_TONE[j.status]}>{j.status}</Pill></span>
               <span className="text-xs text-slate-500">{j.finished_items}/{j.total_items} · {fmtTime(j.created_at)}</span></button></li>))}</ul>
         </Card>

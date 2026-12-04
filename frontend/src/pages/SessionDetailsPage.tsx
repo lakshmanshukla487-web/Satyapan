@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, CircleSlash, Download, FileText, Radio, ScrollText, ShieldAlert, XCircle } from 'lucide-react'
+import { AlertOctagon, AlertTriangle, ArrowLeft, Ban, CheckCircle2, CircleSlash, PhoneCall, Download, FileText, Radio, ScrollText, ShieldAlert, XCircle } from 'lucide-react'
 import { service } from '../features/services'
 import { useCall } from '../features/call/useCall'
 import { useSession } from '../hooks/useSession'
@@ -11,6 +11,7 @@ import { FamiliesPanel } from '../components/officer/FamiliesPanel'
 import { OfficerCallPanel } from '../components/CallPanels'
 import { DocumentsPanel } from '../components/officer/DocumentsPanel'
 import { TerminateDialog } from '../components/officer/TerminateDialog'
+import { SafeguardsPanel } from '../components/SafeguardsPanel'
 import { fmtTime } from '../utils/format'
 import type { DetectorSignal, ReasonSeverity, SignalStatus, VerificationSession, WsEvent } from '../types'
 
@@ -96,8 +97,8 @@ export default function SessionDetailsPage() {
       {/* Session context: identifier, state, documents and risk at a glance. */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-wider text-slate-500">Live verification workspace</p>
-          <h1 className="break-all font-mono text-xl font-semibold text-white">{s.id}</h1>
+          <p className="eyebrow mb-3">Live verification workspace</p>
+          <h1 className="break-all font-mono text-xl font-semibold text-white sm:text-2xl">{s.id}</h1>
           <p className="mt-1 text-sm text-slate-400">{s.customer ? `${s.customer} · ` : ''}Started {fmtTime(s.startedAt)} · {s.backendStatus ?? s.status.replace('_', ' ')}{s.approval && s.approval !== 'not_required' ? ` · request ${s.approval}` : ''}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -107,10 +108,29 @@ export default function SessionDetailsPage() {
         </div>
       </div>
 
+      {/* The alert: shown as soon as the evidence turns AMBER or RED, with WHY it fired and what the officer can do now. */}
+      {(s.tier === 'RED' || s.tier === 'AMBER') && !terminated && (
+        <div role="alert" className={`rounded-2xl border p-4 ${s.tier === 'RED' ? 'border-red-400/50 bg-red-500/10' : 'border-amber-400/50 bg-amber-400/10'}`}>
+          <div className="flex items-start gap-3"><AlertOctagon className={`mt-0.5 h-6 w-6 shrink-0 ${s.tier === 'RED' ? 'text-red-300' : 'text-amber-300'}`} />
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-semibold text-white">{s.tier === 'RED' ? 'High-risk alert: signs of a deepfake or impersonation' : 'Attention: something needs a closer look'}</p>
+              {s.headline && <p className="text-sm text-slate-300">{s.headline}</p>}
+              <p className="mt-2 text-xs uppercase tracking-wider text-slate-500">Why it fired</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-slate-200">{(s.reasonDetails ?? []).filter((r) => r.severity === 'indicator').slice(0, 4).map((r, i) => <li key={`${r.code}-${i}`}><span className="font-medium">{r.title}.</span> <span className="text-slate-400">{r.detail}</span></li>)}
+                {!(s.reasonDetails ?? []).some((r) => r.severity === 'indicator') && s.reasons.slice(0, 3).map((r) => <li key={r}>{r}</li>)}</ul>
+              {live && <div className="mt-3 flex flex-wrap gap-2">
+                <button className={btnPrimary} onClick={call.request} disabled={call.state !== 'idle' && call.state !== 'ended' && call.state !== 'failed'}><PhoneCall className="h-4 w-4" />See and talk to the customer</button>
+                <a className={btnGhost} href="#challenges">Send a challenge</a>
+                <button className={btnDanger} onClick={() => setEnding(true)}><Ban className="h-4 w-4" />End session now</button>
+              </div>}
+              <p className="mt-2 text-xs text-slate-500">An alert is a reason to look closer, not a verdict: the customer sees nothing of it, and only you can end or finish the session.</p>
+            </div></div>
+        </div>)}
+
       {/* The workspace: the customer's live video and the challenges of the SAME session, side by side (stacked on small screens). */}
       <section aria-label="Live verification workspace" className="grid items-start gap-4 lg:grid-cols-5">
         <div className="lg:sticky lg:top-20 lg:col-span-3"><OfficerCallPanel call={call} running={live} sessionId={s.id} /></div>
-        <div className="lg:col-span-2"><ApprovalPanel sessionId={s.id} challenges={s.challenges} live={live} autoApprove={s.autoApprove} onChanged={() => refresh(['challenges', 'core'])} /></div>
+        <div id="challenges" className="lg:col-span-2"><ApprovalPanel sessionId={s.id} challenges={s.challenges} live={live} autoApprove={s.autoApprove} onChanged={() => refresh(['challenges', 'core'])} /></div>
       </section>
 
       <SessionContext s={s} />
@@ -144,6 +164,8 @@ export default function SessionDetailsPage() {
 
       <div><SectionTitle hint="Independent evidence families. 'Unavailable' means the model is not installed or could not run; it is a gap, not a risk signal. Supporting families never raise an indicator on their own.">Signals</SectionTitle>
         <div className="grid gap-4 md:grid-cols-2">{s.signals.map((x) => <SignalCard key={x.id} s={x} />)}</div></div>
+
+      <SafeguardsPanel />
 
       <Card><SectionTitle hint="Newest events of the hash-chained evidence log (the full chain is on the evidence page).">Session events</SectionTitle>
         <ol className="max-h-80 space-y-1.5 overflow-y-auto pr-1 text-sm">{[...s.events].reverse().map((e) => <li key={e.id} className="text-slate-400"><span className="text-xs text-slate-500">{fmtTime(e.timestamp)}</span> {e.message.replace(/[._]/g, ' ')}</li>)}</ol></Card>

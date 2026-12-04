@@ -30,4 +30,5 @@ urlpatterns += [
     path("", include("apps.realtime.urls")),
     path("", include("apps.evidence.urls")),
     path("", include("apps.devlab.urls")),
+    path("", include("apps.spotcheck.urls")),
 ]
