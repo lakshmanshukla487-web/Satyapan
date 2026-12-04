@@ -317,7 +317,7 @@ Optional: `DEVLAB_DATASET_DIR=/path/to/datasets` (one sub-folder per dataset, wi
 - **Documents** are checked for format, checksum, freshness and consistency. This is **not** a lookup in UIDAI, NSDL, DigiLocker or
   the passport office. Only masked numbers are stored.
 - **The iris scan is not a retina scan**: a webcam cannot see the retina, and a visible-light iris code is far weaker than
-  near-infrared hardware. Its thresholds are **not calibrated on real data**.
+  near-infrared hardware. Its thresholds are **not calibrated on real dataset**.
 - **Face match** catches a *different person*, not a face swap that copies the reference person's identity.
 - **Camera and IP checks** rely partly on what the browser reports; a determined attacker can fake some of it, and a residential
   proxy or a fresh VPN looks like an ordinary connection.
