@@ -1,0 +1,247 @@
+{
+ "generated_at": "2026-10-25T03:26:18+00:00",
+ "code_commit": "38301f7c",
+ "machine": "x86_64 Darwin, CPU only",
+ "detectors": {
+  "face_deepfake": {
+   "model": "prithivMLmods/Deep-Fake-Detector-v2-Model",
+   "threshold": 0.7,
+   "sets": {
+    "dfd": {
+     "title": "DFD face-swap videos (Google/Jigsaw, FaceForensics++)",
+     "n": 80,
+     "n_real": 40,
+     "n_fake": 40,
+     "inconclusive": 0.0,
+     "auc": 0.575,
+     "tpr": 0.325,
+     "fpr": 0.225,
+     "accuracy": 0.55,
+     "balanced_accuracy": 0.55,
+     "worst_misses": [
+      {
+       "file": "fake/15_02__talking_against_wall__HTG660F8.mp4",
+       "score": 0.305
+      },
+      {
+       "file": "fake/17_16__talking_against_wall__S7UMSIQV.mp4",
+       "score": 0.321
+      },
+      {
+       "file": "fake/26_27__podium_speech_happy__IE9N0ZI9.mp4",
+       "score": 0.366
+      },
+      {
+       "file": "fake/03_01__secret_conversation__480LQD1C.mp4",
+       "score": 0.381
+      },
+      {
+       "file": "fake/11_03__podium_speech_happy__P08VGHTA.mp4",
+       "score": 0.404
+      }
+     ],
+     "worst_false_alarms": [
+      {
+       "file": "real/21__outside_talking_pan_laughing.mp4",
+       "score": 0.863
+      },
+      {
+       "file": "real/21__outside_talking_still_laughing.mp4",
+       "score": 0.85
+      },
+      {
+       "file": "real/12__kitchen_still.mp4",
+       "score": 0.826
+      },
+      {
+       "file": "real/05__podium_speech_happy.mp4",
+       "score": 0.763
+      },
+      {
+       "file": "real/25__talking_against_wall.mp4",
+       "score": 0.763
+      }
+     ]
+    },
+    "dff_swap": {
+     "title": "InsightFace face swaps (DeepFakeFace)",
+     "n": 600,
+     "n_real": 300,
+     "n_fake": 300,
+     "inconclusive": 0.1883,
+     "auc": 0.5349,
+     "tpr": 0.3786,
+     "fpr": 0.291,
+     "accuracy": 0.5441,
+     "balanced_accuracy": 0.5438,
+     "worst_misses": [
+      {
+       "file": "fake/insight_98_28903398_1988-09-26_2012.jpg",
+       "score": 0.078
+      },
+      {
+       "file": "fake/insight_34_16493334_1993-08-17_2008.jpg",
+       "score": 0.09
+      },
+      {
+       "file": "fake/insight_61_15448561_1880-08-23_1940.jpg",
+       "score": 0.092
+      },
+      {
+       "file": "fake/insight_40_379740_1961-04-12_2013.jpg",
+       "score": 0.095
+      },
+      {
+       "file": "fake/insight_79_21251479_1986-03-08_2012.jpg",
+       "score": 0.096
+      }
+     ],
+     "worst_false_alarms": [
+      {
+       "file": "real/wiki_79_39230179_1991-06-28_2014.jpg",
+       "score": 0.885
+      },
+      {
+       "file": "real/wiki_86_8015186_1959-03-04_2011.jpg",
+       "score": 0.883
+      },
+      {
+       "file": "real/wiki_71_38203671_1993-10-22_2013.jpg",
+       "score": 0.862
+      },
+      {
+       "file": "real/wiki_56_18857656_1988-02-22_2010.jpg",
+       "score": 0.857
+      },
+      {
+       "file": "real/wiki_90_40053390_1965-08-03_2011.jpg",
+       "score": 0.856
+      }
+     ]
+    },
+    "dff_diffusion": {
+     "title": "Stable Diffusion faces (DeepFakeFace)",
+     "n": 600,
+     "n_real": 300,
+     "n_fake": 300,
+     "inconclusive": 0.1433,
+     "auc": 0.5408,
+     "tpr": 0.3863,
+     "fpr": 0.308,
+     "accuracy": 0.5272,
+     "balanced_accuracy": 0.5391,
+     "worst_misses": [
+      {
+       "file": "fake/text2img_30_35751530_1906-01-22_1953.jpg",
+       "score": 0.072
+      },
+      {
+       "file": "fake/text2img_44_437544_1956-05-17_2007.jpg",
+       "score": 0.074
+      },
+      {
+       "file": "fake/text2img_65_550265_1957-01-22_1978.jpg",
+       "score": 0.082
+      },
+      {
+       "file": "fake/text2img_14_3070914_1977-02-15_2005.jpg",
+       "score": 0.082
+      },
+      {
+       "file": "fake/text2img_93_488793_1968-09-26_2013.jpg",
+       "score": 0.093
+      }
+     ],
+     "worst_false_alarms": [
+      {
+       "file": "real/wiki_49_2630149_1950-11-02_2010.jpg",
+       "score": 0.885
+      },
+      {
+       "file": "real/wiki_17_6808817_1960-12-12_2015.jpg",
+       "score": 0.876
+      },
+      {
+       "file": "real/wiki_96_10648596_1962-08-25_2010.jpg",
+       "score": 0.874
+      },
+      {
+       "file": "real/wiki_69_37323369_1941-06-14_2004.jpg",
+       "score": 0.873
+      },
+      {
+       "file": "real/wiki_59_170459_1968-01-14_2010.jpg",
+       "score": 0.873
+      }
+     ]
+    },
+    "gan140k": {
+     "title": "StyleGAN faces vs FFHQ photos (140k Real and Fake Faces)",
+     "n": 600,
+     "n_real": 300,
+     "n_fake": 300,
+     "inconclusive": 0.0,
+     "auc": 0.5155,
+     "tpr": 0.3867,
+     "fpr": 0.4033,
+     "accuracy": 0.4917,
+     "balanced_accuracy": 0.4917,
+     "worst_misses": [
+      {
+       "file": "fake/106.jpg",
+       "score": 0.082
+      },
+      {
+       "file": "fake/470.jpg",
+       "score": 0.098
+      },
+      {
+       "file": "fake/588.jpg",
+       "score": 0.101
+      },
+      {
+       "file": "fake/402.jpg",
+       "score": 0.103
+      },
+      {
+       "file": "fake/144.jpg",
+       "score": 0.106
+      }
+     ],
+     "worst_false_alarms": [
+      {
+       "file": "real/203.jpg",
+       "score": 0.872
+      },
+      {
+       "file": "real/315.jpg",
+       "score": 0.87
+      },
+      {
+       "file": "real/95.jpg",
+       "score": 0.866
+      },
+      {
+       "file": "real/433.jpg",
+       "score": 0.864
+      },
+      {
+       "file": "real/174.jpg",
+       "score": 0.863
+      }
+     ]
+    }
+   },
+   "summary": {
+    "sets": 4,
+    "items": 1880,
+    "tpr": 0.3814,
+    "fpr": 0.3295,
+    "auc_range": [
+     0.5155,
+     0.575
+    ]
+   }
+  }
+ }
+}

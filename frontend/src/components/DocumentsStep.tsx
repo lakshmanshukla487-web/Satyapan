@@ -412,7 +412,7 @@ function DocCard({
             }}
           />
           {file ? (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-white/15 bg-ink-950/40 px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-ink-950/40 px-4 py-3.5 text-sm">
               <FileText className="h-5 w-5 shrink-0 text-brand-400" />
               <span className="min-w-0 flex-1">
                 <span
@@ -451,9 +451,9 @@ function DocCard({
               type="button"
               disabled={busy}
               onClick={pick}
-              className="flex w-full items-center gap-3 rounded-lg border border-dashed border-white/15 bg-ink-950/40 px-4 py-3 text-left text-sm text-slate-300 transition-colors hover:border-brand-400/50 disabled:opacity-50"
+              className="group flex w-full items-center gap-4 rounded-2xl border-2 border-dashed border-white/15 bg-ink-950/40 px-5 py-5 text-left text-sm text-slate-300 transition-all duration-300 hover:border-brand-400/60 hover:bg-brand-400/[0.04] disabled:opacity-50"
             >
-              <UploadCloud className="h-5 w-5 shrink-0 text-brand-400" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-400/40 bg-brand-400/10 text-brand-300 transition-transform duration-300 group-hover:scale-105"><UploadCloud className="h-5 w-5" /></span>
               <span className="min-w-0 flex-1">
                 {server?.has_file ? (
                   <>

@@ -76,3 +76,17 @@ def speech_fraction(wave16k: np.ndarray) -> float:
     e = np.sqrt((wave16k[: n * step].reshape(n, step) ** 2).mean(axis=1))
     floor = max(float(np.percentile(e, 10)), 1e-4)
     return float(np.mean(e > max(3 * floor, 0.01)))
+
+
+def best_speech_window(wave: np.ndarray, sr: int, seconds: float) -> float:
+    """Start (s) of the `seconds` stretch with the most speech (energy above the clip's quiet floor): lip sync is only meaningful
+    while someone talks."""
+    step = int(sr * 0.04)
+    n = len(wave) // step
+    w = int(seconds / 0.04)
+    if n <= w:
+        return 0.0
+    e = np.sqrt((np.asarray(wave[: n * step], dtype=np.float32).reshape(n, step) ** 2).mean(axis=1))
+    voiced = (e > max(3 * max(float(np.percentile(e, 10)), 1e-4), 0.01)).astype(np.float32)
+    sums = np.convolve(voiced, np.ones(w, dtype=np.float32), mode="valid")
+    return round(float(np.argmax(sums)) * 0.04, 2)

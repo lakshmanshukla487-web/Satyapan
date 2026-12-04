@@ -15,11 +15,11 @@ class DetectorRegistry:
             from apps.integrity.detector import IntegrityDetector
             from apps.provenance.detector import ProvenanceDetector
             from apps.pulse.detector import PulseDetector
-            from apps.visual.detectors import LandmarkDetector, ViTDetector, XceptionDetector
+            from apps.visual.detectors import FaceProbeDetector, LandmarkDetector, ViTDetector, XceptionDetector
             from apps.voice.detector import AudioDetector
             detectors = {n: d for n, d, on in [
                 ("audio", AudioDetector(s), s.enable_audio_detector),
-                ("vit", ViTDetector(s), s.enable_vit_detector),
+                ("vit", FaceProbeDetector(s) if s.face_deepfake_model == "probe" else ViTDetector(s), s.enable_vit_detector),
                 ("xception", XceptionDetector(s), s.enable_xception_detector),
                 ("landmarks", LandmarkDetector(s), s.enable_mediapipe),
                 ("facematch", FaceMatchDetector(s), s.enable_facematch),

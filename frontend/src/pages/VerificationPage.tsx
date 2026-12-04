@@ -7,7 +7,7 @@ import { useCall } from '../features/call/useCall'
 import { useMediaStream } from '../hooks/useMediaStream'
 import { useConnectionStatus } from '../hooks/useConnectionStatus'
 import { useCustomerChannel } from '../hooks/useCustomerChannel'
-import { Card, ErrorBox, Pill, SimBanner, Spinner, btnGhost, btnPrimary } from '../components/ui'
+import { Card, ErrorBox, Pill, SimBanner, Spinner, btnGhost, btnPrimary, PageHeader } from '../components/ui'
 import { Stepper } from '../components/Stepper'
 import { DocumentsStep } from '../components/DocumentsStep'
 import { PhotoStep } from '../components/PhotoStep'
@@ -406,13 +406,13 @@ export default function VerificationPage() {
   const shown = challenges.filter((c) => c.status !== 'awaiting_approval').slice(-SHOWN)
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div><h1 className="text-2xl font-semibold text-white">Identity verification</h1><p className="text-sm text-slate-400">A bank officer approves your request, then you upload documents, take a starting photo and complete a live check.</p></div>
+      <PageHeader eyebrow="Verify" title={<><span className="font-light">Identity </span><span className="font-extrabold">verification</span></>} lead="A bank officer approves your request, then you upload documents, take a starting photo and complete a live check." />
       <Stepper steps={STEPS} current={stepIndex} />
       {env.useMocks && <SimBanner text="Demo flow: documents and challenges are simulated. Nothing is analysed or uploaded." />}
 
       {phase === 'consent' && (
         <Card className="mx-auto max-w-2xl space-y-4">
-          <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-400/10 text-brand-300"><Lock className="h-5 w-5" /></span>
+          <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-400/35 bg-brand-400/10 text-brand-300"><Lock className="h-5 w-5" /></span>
             <div><h2 className="font-medium text-white">Your consent</h2><p className="mt-1 text-sm text-slate-400">First you ask a bank officer for permission to verify. When it is approved you upload your documents and a starting photo. For the live check, Satyapan uses your camera and microphone, and the officer may ask to see and talk to you live. Capture starts only when you press the start button and stops when you press Stop or leave this page. Video and audio are analysed and not stored.</p></div></div>
           <label className="flex items-start gap-2 text-sm text-slate-200"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />I agree to the processing of my documents and photo, to camera and microphone use, and to an officer watching the live check, for this verification session.</label>
           {err && <ErrorBox message={err} />}
@@ -438,7 +438,7 @@ export default function VerificationPage() {
       {phase === 'live' && (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-4">
-            <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black shadow-card">
+            <div className="relative aspect-video overflow-hidden rounded-[20px] border border-white/10 bg-black shadow-lift ring-1 ring-black/40">
               <video ref={media.videoRef} muted playsInline className="h-full w-full object-cover" aria-label="Camera preview" />
               {!active && <div className="absolute inset-0 grid place-items-center text-sm text-slate-500"><span><Camera className="mr-2 inline h-5 w-5" />Camera is off</span></div>}
               {active && <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white"><span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />Live</span>}

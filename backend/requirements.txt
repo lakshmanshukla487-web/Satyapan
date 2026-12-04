@@ -10,6 +10,7 @@ argon2-cffi==23.1.0
 numpy==1.26.4
 scipy==1.13.1
 soundfile==0.12.1
+av==13.1.0  # PyAV: in-memory video/audio decoding with bundled FFmpeg (spot check: MP4/MOV/WebM video with sound, MP3/M4A)
 Pillow==10.4.0
 reportlab>=4.2,<6
 huggingface_hub

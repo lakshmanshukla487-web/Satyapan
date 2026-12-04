@@ -4,7 +4,7 @@ import { Activity, BellRing, Radio, RefreshCw, Search, ShieldAlert } from 'lucid
 import { service } from '../features/services'
 import { useAsync } from '../hooks/useAsync'
 import { useOfficerFeed } from '../hooks/useOfficerFeed'
-import { Card, Empty, ErrorBox, Loading, Pill, SectionTitle, Stat, TierBadge, btnGhost, inputCls } from '../components/ui'
+import { Card, Empty, ErrorBox, Loading, Pill, SectionTitle, Stat, TierBadge, btnGhost, inputCls, PageHeader } from '../components/ui'
 import { PendingChallenge } from '../components/officer/ApprovalPanel'
 import { SessionRequests } from '../components/officer/SessionRequests'
 import { TierChart } from '../components/dashboard/TierChart'
@@ -58,10 +58,8 @@ export default function OfficerDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold text-white">Review console</h1><p className="text-sm text-slate-400">Live sessions, approvals and risk, in one place.</p></div>
-        <div className="flex items-center gap-3"><Pill tone={conn.tone}>{conn.label}</Pill><button className={btnGhost} onClick={manualReload} disabled={dash.refreshing}><RefreshCw className={`h-4 w-4 ${dash.refreshing ? 'animate-spin' : ''}`} />Refresh</button></div>
-      </div>
+      <PageHeader eyebrow="Officer · Command centre" title={<><span className="font-light">Review </span><span className="font-extrabold">console</span></>} lead="Live sessions, approvals and risk, in one place."
+        actions={<><Pill tone={conn.tone}>{conn.label}</Pill><button className={btnGhost} onClick={manualReload} disabled={dash.refreshing}><RefreshCw className={`h-4 w-4 ${dash.refreshing ? 'animate-spin' : ''}`} />Refresh</button></>} />
       {dash.error && (dash.data
         ? <p role="status" className="text-xs text-amber-300">Could not refresh just now ({dash.error}). Showing the last data; it updates again automatically.</p>
         : <ErrorBox message={dash.error} onRetry={manualReload} />)}
@@ -93,11 +91,11 @@ export default function OfficerDashboardPage() {
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <div className="mb-3 flex flex-wrap gap-3">
-              <label className="relative min-w-48 flex-1"><span className="sr-only">Search sessions</span><Search className="absolute left-3 top-3 h-4 w-4 text-slate-500" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by ID, customer or recommendation" className={`${inputCls} !mt-0 pl-9`} /></label>
-              <div role="group" aria-label="Filter by risk" className="flex gap-1">{filters.map((f) => <button key={f} aria-pressed={tier === f} onClick={() => setTier(f)} className={`rounded-lg px-3 py-1.5 text-xs transition-colors ${tier === f ? 'bg-brand-400 font-semibold text-ink-950' : 'border border-white/10 text-slate-300 hover:bg-white/5'}`}>{f === 'ALL' ? 'All' : f}</button>)}</div>
+              <label className="relative min-w-48 flex-1"><span className="sr-only">Search sessions</span><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by ID, customer or recommendation" className={`${inputCls} !mt-0 !rounded-full !pl-10`} /></label>
+              <div role="group" aria-label="Filter by risk" className="glass-chip flex flex-wrap gap-1 rounded-full p-1">{filters.map((f) => <button key={f} aria-pressed={tier === f} onClick={() => setTier(f)} className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 ${tier === f ? 'bg-brand-400 text-ink-950 shadow-glow' : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'}`}>{f === 'ALL' ? 'All' : f}</button>)}</div>
             </div>
             {rows.length === 0 ? <Empty title="No sessions match" hint={sessions.length ? 'Clear the search or filter.' : 'Sessions will appear here once customers verify.'} /> : (
-              <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs uppercase tracking-wider text-slate-500"><tr><th className="p-2">Session</th><th className="p-2">Customer</th><th className="p-2">Started</th><th className="p-2">Status</th><th className="p-2">Docs</th><th className="p-2">Risk</th><th className="p-2">Signals</th></tr></thead>
+              <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Session</th><th className="p-2">Customer</th><th className="p-2">Started</th><th className="p-2">Status</th><th className="p-2">Docs</th><th className="p-2">Risk</th><th className="p-2">Signals</th></tr></thead>
                 <tbody>{rows.map((s) => {
                   const st = statusLabel[s.status]
                   return (

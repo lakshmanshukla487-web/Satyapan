@@ -47,13 +47,13 @@ export function PhotoStep({ sessionId, onAccepted }: { sessionId: string; onAcce
 
   return (
     <Card className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-400/10 text-brand-300"><Eye className="h-5 w-5" /></span>
+      <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-400/35 bg-brand-400/10 text-brand-300"><Eye className="h-5 w-5" /></span>
         <div><h2 className="font-medium text-white">Your starting photo</h2>
           <p className="mt-1 text-sm text-slate-400">Take or upload one clear photo of your face, close to the camera, with <b className="text-slate-200">your eyes wide open</b> and looking straight at the lens. No sunglasses, no hat, one person only, in good light. The photo itself is not stored: only a numeric fingerprint of your face and eyes is kept to compare with the live check.</p></div></div>
 
       {cam && (
         <div className="space-y-3">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-black"><video ref={videoRef} muted playsInline className="h-full w-full object-cover" aria-label="Camera preview" /></div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] border border-white/10 bg-black shadow-lift ring-1 ring-black/40"><video ref={videoRef} muted playsInline className="h-full w-full object-cover" aria-label="Camera preview" /></div>
           <div className="flex flex-wrap gap-3"><button className={btnPrimary} disabled={busy} onClick={() => void snap()}>{busy ? <Spinner /> : <Camera className="h-4 w-4" />}Take the photo (eyes wide open)</button><button className={btnGhost} onClick={stopCam}>Cancel</button></div>
         </div>)}
       {!cam && !result?.accepted && (

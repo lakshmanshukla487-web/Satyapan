@@ -98,6 +98,8 @@ class AppSettings:
     video_model_repo: str = "prithivMLmods/Deep-Fake-Detector-v2-Model"
     video_fake_label_index: int = -1  # only if the model's label map is ambiguous: the class index that means "fake"
     video_flag_threshold: float = 0.7
+    face_deepfake_model: str = "probe"  # probe = our CLIP-feature classifier (models/face_probe.json); vit = prithivMLmods ViT
+    face_probe_threshold: float = -1.0  # -1: the threshold stored with the trained probe
     video_crop_margin: float = 0.25  # square face crop: this share of the face size is added on every side (training images were face crops)
     video_tta_flip: bool = True      # also classify the mirrored crop and average (test-time augmentation)
     video_min_face_px: int = 64      # faces smaller than this (in the uploaded 640 px frame) are not scored: too little detail
@@ -138,6 +140,7 @@ class AppSettings:
     turn_credential: str = ""
     # Developer model test lab (offline evaluation of the deepfake detectors; developer accounts only). Uploaded test media is
     # kept in DEVLAB_STORAGE_DIR only while a job needs it (outside any public/static folder) and deleted afterwards.
+    spotcheck_max_seconds: int = 120  # longest audio / video a spot check accepts (uploads are also bounded by MAX_UPLOAD_MB)
     enable_devlab: bool = True
     devlab_storage_dir: str = "./devlab_data"
     devlab_dataset_dir: str = ""                 # optional root of authorised local test datasets (one sub-folder per dataset)

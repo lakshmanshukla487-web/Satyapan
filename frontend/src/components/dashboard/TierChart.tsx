@@ -34,14 +34,14 @@ export function TierChart({ sessions }: { sessions: { tier: RiskTier }[] }) {
           <BarChart data={data}>
             <XAxis
               dataKey="tier"
-              stroke="#64748b"
+              stroke="#7F8786"
               fontSize={12}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               allowDecimals={false}
-              stroke="#64748b"
+              stroke="#7F8786"
               fontSize={12}
               width={24}
               tickLine={false}
@@ -50,12 +50,12 @@ export function TierChart({ sessions }: { sessions: { tier: RiskTier }[] }) {
             <Tooltip
               cursor={{ fill: "rgba(255,255,255,0.04)" }}
               contentStyle={{
-                background: "#0b1220",
-                border: "1px solid #1c2a44",
+                background: "#1B2223",
+                border: "1px solid rgba(255,255,255,0.12)",
                 borderRadius: 12,
               }}
             />
-            <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+            <Bar dataKey="count" radius={[8, 8, 0, 0]} maxBarSize={64}>
               {data.map((d) => (
                 <Cell key={d.tier} fill={colors[d.tier]} />
               ))}

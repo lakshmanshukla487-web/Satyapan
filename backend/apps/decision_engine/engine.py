@@ -25,7 +25,7 @@ CATEGORY = {"audio_spoof": "audio", "visual_deepfake": "visual", "av_sync": "syn
 SUPPORT_TYPES = {"pulse": "pulse", "provenance": "provenance"}  # corroborate only; never an indicator
 CATEGORY_LABEL = {"audio": "audio", "visual": "visual", "sync": "audio-video sync", "challenge": "challenge-response", "integrity": "pipeline integrity",
                   "pulse": "pulse", "provenance": "provenance", "documents": "document cross-check"}
-DETECTOR_LABEL = {"audio": "Audio anti-spoofing", "vit": "Visual deepfake classifier (ViT)", "xception": "Visual classifier (Xception)",
+DETECTOR_LABEL = {"audio": "Audio anti-spoofing", "vit": "Face deepfake classifier", "xception": "Visual classifier (Xception)",
                   "landmarks": "Face landmarks", "syncnet": "Audio-video sync (SyncNet)", "integrity": "Pipeline integrity (virtual-camera probe)",
                   "pulse": "Pulse (rPPG)", "provenance": "Document provenance"}
 SUMMARY = {"RED": "Multiple independent signals indicate elevated risk. Manual review is required.",

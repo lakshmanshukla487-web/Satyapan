@@ -5,6 +5,7 @@
     python scripts/download_models.py --faces          # OpenCV YuNet + SFace (face match, Apache-2.0) -> models/*.onnx
     python scripts/download_models.py --landmarks      # MediaPipe face landmarker (Apache-2.0)        -> models/face_landmarker.task
     python scripts/download_models.py --syncnet        # SyncNet lip-sync weights (RESEARCH-ONLY licence!) -> models/syncnet/
+    python scripts/download_models.py --clip           # CLIP ViT-B/16 (MIT): features for our own face classifier -> models/clip/
     python scripts/download_models.py --speech         # Whisper speech-to-text for the 'say three words' challenge (MIT) -> models/speech/
 
 The fine-tuned VOICE model is yours: copy model.safetensors into models/audio/ (config.json and preprocessor_config.json are already there)."""
@@ -34,7 +35,7 @@ def fetch(url: str, dest: Path) -> None:
 
 
 p = argparse.ArgumentParser()
-for f in ("all", "video", "faces", "landmarks", "syncnet", "speech"):
+for f in ("all", "video", "faces", "landmarks", "syncnet", "speech", "clip"):
     p.add_argument(f"--{f}", action="store_true")
 a = p.parse_args()
 if not any(vars(a).values()):
@@ -80,6 +81,19 @@ if a.all or a.speech:
         print(f"  {repo} (MIT licence)")
         snapshot_download(repo, local_dir=root / "speech", allow_patterns=["*.json", "*.txt", "*.safetensors"])
     step("speech-to-text model", _speech)
+if a.all or a.clip:
+    def _clip():
+        from huggingface_hub import snapshot_download
+        print("  openai/clip-vit-base-patch16 (MIT): features for our own face classifier (models/face_probe.json)")
+        # The official repository only ships pytorch_model.bin (a pickle): convert it ONCE to model.safetensors and delete the pickle,
+        # so the server only ever loads the safe format.
+        d = root / "clip"
+        snapshot_download("openai/clip-vit-base-patch16", local_dir=d, allow_patterns=["config.json", "preprocessor_config.json", "pytorch_model.bin"])
+        from transformers import CLIPVisionModelWithProjection
+        CLIPVisionModelWithProjection.from_pretrained(str(d)).save_pretrained(str(d), safe_serialization=True)
+        (d / "pytorch_model.bin").unlink(missing_ok=True)
+        print(f"  converted to {d / 'model.safetensors'}")
+    step("CLIP image features", _clip)
 if a.all or a.syncnet:
     print("NOTE: the SyncNet weights are published by the Oxford VGG group for RESEARCH use. Get a commercial licence or train your own before commercial deployment.")
     step("syncnet", lambda: fetch(SYNCNET, root / "syncnet" / "syncnet_v2.model"))
